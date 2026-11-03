@@ -25,5 +25,7 @@
     "reference"
   ],
   "privacyPolicyUrl": "https://aicontentdrop.com/privacy-policy",
-  "supportUrl": "https://aicontentdrop.com/support"
+  "supportUrl": "https://aicontentdrop.com/support",
+  "documentationUrl": "https://github.com/aicontentdrop/claude-plugin",
+  "termsOfServiceUrl": "https://aicontentdrop.com/terms-of-use"
 }
