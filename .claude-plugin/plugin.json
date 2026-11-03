@@ -1,5 +1,6 @@
 {
   "name": "aicontentdrop",
+  "displayName": "AI Content Drop",
   "version": "0.4.0",
   "description": "Plan AI video work in Claude: choose the model, write the prompt, work out the credit cost, outline a short drama, write the brief for Drop, the AI Content Drop video agent. Text advice only; it makes no images, video or audio.",
   "author": {
@@ -22,5 +23,7 @@
     "credit-estimates",
     "video-agent",
     "reference"
-  ]
+  ],
+  "privacyPolicyUrl": "https://aicontentdrop.com/privacy-policy",
+  "supportUrl": "https://aicontentdrop.com/support"
 }

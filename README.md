@@ -54,6 +54,7 @@ Drop is the AI Content Drop video agent. You give it one goal on the Drop page a
 - `https://aicontentdrop.com/make`: the Drop page, where you paste the brief for the video agent. It takes nothing from the link.
 - `https://aicontentdrop.com/plans`: what each plan includes.
 - `https://aicontentdrop.com/privacy-policy`: the privacy policy.
+- `https://aicontentdrop.com/support`: support, named in the manifest.
 - `https://aicontentdrop.com`: the publisher's site, named in the manifest.
 - `https://github.com/aicontentdrop/claude-plugin`: this repository.
 
