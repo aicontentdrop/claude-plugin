@@ -58,16 +58,16 @@ Drop is the AI Content Drop video agent. You give it one goal on the Drop page a
 - `https://aicontentdrop.com/terms-of-use`: the terms of use, named in the manifest.
 - `https://aicontentdrop.com`: the publisher's site, named in the manifest.
 - `https://github.com/aicontentdrop/claude-plugin`: this repository.
+- `aicontentdrop/claude-plugins`: the AI Content Drop marketplace on GitHub, named in the install line. Claude Code reads it only when you run that line.
 
 ## Install
 
-See [SETUP.md](./SETUP.md). The short version:
+See [SETUP.md](./SETUP.md). The short version: in claude.ai or the Claude desktop app, open Customize, then Plugins, search for **AI Content Drop** and add it. In Claude Code, type this line in a session:
 
-```bash
-git clone https://github.com/aicontentdrop/claude-plugin
-claude --plugin-dir claude-plugin
+```text
+/plugin install aicontentdrop --marketplace aicontentdrop/claude-plugins
 ```
 
 ## Source
 
-Four of the skills are advisory editions of AI Content Drop's own agent skills, rewritten for this plugin at build time; `video-agent-brief` is written for this plugin alone. A guard test in the source repository fails if a skill or command file contains a credential, a shell command, a generation step, a connector tool name or an address outside the list above. README and SETUP do contain shell commands: the lines that install and check the plugin, for you to run. MIT licensed. Support: <support@aicontentdrop.com>. Privacy policy: <https://aicontentdrop.com/privacy-policy>.
+Four of the skills are advisory editions of AI Content Drop's own agent skills, rewritten for this plugin at build time; `video-agent-brief` is written for this plugin alone. A guard test in the source repository fails if a skill or command file contains a credential, a shell command, a generation step, a connector tool name or an address outside the list above. README and SETUP do contain the lines that install the plugin: Claude Code commands for you to type, which run no script from this repository. MIT licensed. Support: <support@aicontentdrop.com>. Privacy policy: <https://aicontentdrop.com/privacy-policy>.

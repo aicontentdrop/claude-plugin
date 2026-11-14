@@ -4,20 +4,22 @@
 
 In claude.ai or the Claude desktop app, open Customize, then Plugins, then Discover, search for **AI Content Drop**, and add it. In Claude Code, run `/plugin directory` (version 2.1.287 or later), search for **AI Content Drop**, and install it; a plugin you add on claude.ai also reaches Claude Code as a synced plugin. The commands appear as `/aicontentdrop:pick-model`, `/aicontentdrop:write-prompt`, `/aicontentdrop:estimate`, `/aicontentdrop:plan-batch`, `/aicontentdrop:drama-outline`, `/aicontentdrop:drop` and `/aicontentdrop:recreate`. In claude.ai chat the commands load as skills, and Claude applies them when your request fits.
 
-## From a local clone
+## From the AI Content Drop marketplace
 
-Load the plugin for one session without installing anything:
+In Claude Code 2.1.275 or later, one line in a session adds the marketplace and installs the plugin:
 
-```bash
-git clone https://github.com/aicontentdrop/claude-plugin
-claude --plugin-dir claude-plugin
+```text
+/plugin install aicontentdrop --marketplace aicontentdrop/claude-plugins
 ```
 
-Check the manifest before loading it:
+On an earlier version, do it in two steps:
 
-```bash
-claude plugin validate --strict claude-plugin
+```text
+/plugin marketplace add aicontentdrop/claude-plugins
+/plugin install aicontentdrop@aicontentdrop
 ```
+
+The marketplace is the GitHub repository `aicontentdrop/claude-plugins`; it lists this plugin by this repository's address. To read the plugin before you install it, every file it ships is in this repository.
 
 ## Credentials
 
