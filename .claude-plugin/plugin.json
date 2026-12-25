@@ -1,28 +1,23 @@
 {
   "name": "aicontentdrop",
   "displayName": "AI Content Drop",
-  "version": "0.4.0",
-  "description": "Plan AI video work in Claude: choose the model, write the prompt, work out the credit cost, outline a short drama, write the brief for Drop, the AI Content Drop video agent. Text advice only; it makes no images, video or audio.",
+  "version": "1.0.0",
+  "description": "See your AI Content Drop models, your past generations and your credit balance in Claude. Read-only: it lists and shows what your account already has, and it makes no images, video or audio.",
   "author": {
     "name": "AI Content Drop",
     "email": "support@aicontentdrop.com",
     "url": "https://aicontentdrop.com"
   },
-  "homepage": "https://github.com/aicontentdrop/claude-plugin",
+  "homepage": "https://aicontentdrop.com",
   "repository": "https://github.com/aicontentdrop/claude-plugin",
   "license": "MIT",
   "keywords": [
     "ai-video",
-    "video-prompts",
-    "prompt-writing",
-    "model-selection",
-    "storyboard",
-    "shot-list",
-    "short-drama",
-    "screenwriting",
-    "credit-estimates",
-    "video-agent",
-    "reference"
+    "media-library",
+    "generations",
+    "model-catalogue",
+    "credits",
+    "read-only"
   ],
   "privacyPolicyUrl": "https://aicontentdrop.com/privacy-policy",
   "supportUrl": "https://aicontentdrop.com/support",

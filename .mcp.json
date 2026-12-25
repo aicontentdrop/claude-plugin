@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "aicontentdrop-library": {
+      "type": "http",
+      "url": "https://aicontentdrop.com/mcp/library"
+    }
+  }
+}

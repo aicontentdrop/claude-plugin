@@ -2,10 +2,11 @@ name: Plugin check
 
 # Checks the plugin as committed, reading nothing from the network but this
 # repository: the manifest parses, names the plugin and carries a semver
-# version; the plugin ships no MCP server, hooks or agents; and every address
-# in the plugin's files is on the list README.md publishes under "Every address
-# in the plugin". The skills are advisory editions built in the source
-# repository, whose tests are the full gate.
+# version; the plugin holds one connector, the read-only library server, and
+# no skill, command, hook or agent; and every address in the plugin's files is
+# on the list README.md publishes under "Every address in the plugin". The
+# server's own tests, in the source repository, prove that the library server
+# has no tool that makes anything.
 
 on:
   push:
@@ -48,63 +49,88 @@ jobs:
             console.log("manifest: " + manifest.name + " " + manifest.version);
           '
 
-      - name: The plugin ships no MCP server, hooks or agents
+      - name: The plugin holds one read-only connector and no skill, command, hook or agent
         run: |
-          found=$(find . -path ./.git -prune -o \( -name .mcp.json -o -name hooks -o -name agents \) -print)
-          if [ -n "$found" ]; then
-            while IFS= read -r entry; do
-              echo "::error::$entry is not allowed in this advisory plugin"
-            done <<< "$found"
-            exit 1
-          fi
-          echo "no .mcp.json, hooks or agents in the plugin"
+          node -e '
+            const fs = require("fs");
+            let failed = false;
+            const fail = (message) => {
+              console.log("::error::" + message);
+              failed = true;
+            };
+            for (const dir of ["skills", "commands", "hooks", "agents", "scripts", "bin"]) {
+              if (fs.existsSync(dir)) fail(dir + " is not allowed in this read-only plugin");
+            }
+            const manifest = JSON.parse(fs.readFileSync(".claude-plugin/plugin.json", "utf8"));
+            for (const key of ["skills", "commands", "hooks", "agents", "mcpServers", "lspServers", "outputStyles"]) {
+              if (key in manifest) fail("the manifest declares " + key);
+            }
+            let servers = {};
+            try {
+              servers = JSON.parse(fs.readFileSync(".mcp.json", "utf8")).mcpServers || {};
+            } catch (error) {
+              fail(".mcp.json does not parse: " + error.message);
+            }
+            const names = Object.keys(servers);
+            if (names.length !== 1) fail(".mcp.json holds " + names.length + " servers, not one");
+            const server = servers[names[0]] || {};
+            const expected = { type: "http", url: "https://aicontentdrop.com/mcp/library" };
+            if (JSON.stringify(server) !== JSON.stringify(expected)) {
+              fail("the connector is " + JSON.stringify(server) + ", not " + JSON.stringify(expected));
+            }
+            if (failed) process.exit(1);
+            console.log("one connector: " + names[0] + " -> " + server.url);
+          '
 
-      - name: Every address in the plugin is on the published list
+      - name: Every address in the plugin is on the list the README publishes
         run: |
-          # The list README.md prints under "Every address in the plugin". The
-          # entry that ends in "#prompt=" starts the hand-off link: the drafted
-          # text follows it in the address.
-          published=(
-            "https://aicontentdrop.com/v1/models?type=video"
-            "https://aicontentdrop.com/v1/models?type=image"
-            "https://aicontentdrop.com/chat#prompt="
-            "https://aicontentdrop.com/generate/drama"
-            "https://aicontentdrop.com/make"
-            "https://aicontentdrop.com/plans"
-            "https://aicontentdrop.com/privacy-policy"
-            "https://aicontentdrop.com/support"
-            "https://aicontentdrop.com/terms-of-use"
-            "https://aicontentdrop.com"
-            "https://github.com/aicontentdrop/claude-plugin"
-          )
-          on_list() {
-            local entry
-            for entry in "${published[@]}"; do
-              if [[ "$entry" == *"#prompt=" ]]; then
-                [[ "$1" == "$entry"* ]] && return 0
-              else
-                [[ "$1" == "$entry" ]] && return 0
-              fi
-            done
-            return 1
-          }
-          # An address runs to the first space, ")", ">", quote, backtick or "]",
-          # less any trailing ".", ",", ";" or ":".
-          mapfile -t addresses < <(
-            grep -rahoE --exclude-dir=.git --exclude-dir=.github "https?://[^][:space:])>\"'\`]+" . |
-              sed -E 's/[.,;:]+$//' | sort -u
-          )
-          if [ "${#addresses[@]}" -eq 0 ]; then
-            echo "::error::found no address at all, so the check read nothing"
-            exit 1
-          fi
-          status=0
-          for address in "${addresses[@]}"; do
-            if on_list "$address"; then
-              echo "on the list: $address"
-            else
-              echo "::error::not on the published list: $address"
-              status=1
-            fi
-          done
-          exit "$status"
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const readme = fs.readFileSync("README.md", "utf8");
+            const start = readme.indexOf("## Every address in the plugin");
+            if (start < 0) {
+              console.log("::error::README.md has no section named Every address in the plugin");
+              process.exit(1);
+            }
+            const rest = readme.slice(start + 3);
+            const next = rest.indexOf("\n## ");
+            const section = next < 0 ? rest : rest.slice(0, next);
+            const published = Array.from(section.matchAll(/^- \x60(https:\/\/[^\x60]+)\x60/gm)).map((m) => m[1]);
+            if (published.length === 0) {
+              console.log("::error::the published list is empty, so the check read nothing");
+              process.exit(1);
+            }
+            const files = [];
+            const walk = (dir) => {
+              for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+                if (entry.name === ".git" || entry.name === ".github") continue;
+                const file = path.join(dir, entry.name);
+                if (entry.isDirectory()) walk(file);
+                else if (!/\.(png|jpg|jpeg|svg)$/i.test(entry.name)) files.push(file);
+              }
+            };
+            walk(".");
+            // An address runs to the first space, ")", ">", quote, backtick or "]",
+            // less any trailing ".", ",", ";" or ":".
+            const found = new Map();
+            for (const file of files) {
+              for (const match of fs.readFileSync(file, "utf8").matchAll(/https?:\/\/[^\s)>"\x27\x60\]]+/g)) {
+                const address = match[0].replace(/[.,;:]+$/, "");
+                if (!found.has(address)) found.set(address, file);
+              }
+            }
+            if (found.size === 0) {
+              console.log("::error::found no address at all, so the check read nothing");
+              process.exit(1);
+            }
+            let failed = false;
+            for (const [address, file] of Array.from(found).sort()) {
+              if (published.includes(address)) console.log("on the list: " + address);
+              else {
+                console.log("::error::not on the published list: " + address + " (" + file + ")");
+                failed = true;
+              }
+            }
+            process.exit(failed ? 1 : 0);
+          '
